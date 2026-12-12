@@ -2,7 +2,7 @@
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Thủ Thành Bé Nấm – Prototype</title>
-<meta name="claude:search" content="Game thủ thành prototype trên bản đồ dọc 4 hàng x 10 cột. Nửa trên là làn của quái, nửa dưới là làn của bé nấm. Người chơi chọn tối đa 10 bé, kéo thả để di chuyển hoặc hoán đổi ô, chống 25 wave có đếm ngược thời gian. Nền sáng.">
+<meta name="claude:search" content="Game thủ thành prototype trên bản đồ dọc 3 hàng x 10 cột. Nửa trên là làn của quái, nửa dưới là làn của bé nấm. Người chơi chọn tối đa 10 bé, kéo thả để di chuyển hoặc hoán đổi ô, chống 25 wave có đếm ngược thời gian. Nền sáng.">
 <style>
 :root{--bg:#f7f4ea;--card:#fff;--ink:#3b3a33;--mut:#8a867a;--acc:#e8704f;--line:#e4dfcf;--on:#ffe9df;--cvbg:#eef3df;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171914;--card:#24271f;--ink:#ece8da;--mut:#a09c8c;--line:#3a3d31;--on:#4a3128;--cvbg:#1d2218;color-scheme:dark}}
@@ -17,10 +17,10 @@ button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(-
 button.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 button:disabled{opacity:.45;cursor:default}
 .row{display:flex;flex-direction:column;align-items:center;gap:10px}
-.cvw{order:1;width:min(100%,clamp(190px,calc((100svh - 250px)*.4),420px))}
+.cvw{order:1;width:min(100%,clamp(150px,calc((100svh - 250px)*.3),330px))}
 .rt{order:2}.side{order:3}.rt,.side{width:100%;max-width:560px}
-@media(min-width:1000px){.row{display:grid;grid-template-columns:minmax(240px,1fr) auto minmax(240px,1fr);align-items:start}.side{grid-column:1;grid-row:1;max-width:none}.cvw{grid-column:2;grid-row:1;width:min(100%,clamp(240px,calc((100svh - 130px)*.4),560px))}.rt{grid-column:3;grid-row:1;max-width:none}}
-.test .cvw{width:min(100%,clamp(64px,calc((100svh - 250px)*.1),140px))}.test #cardp{display:none}
+@media(min-width:1000px){.row{display:grid;grid-template-columns:minmax(240px,1fr) auto minmax(240px,1fr);align-items:start}.side{grid-column:1;grid-row:1;max-width:none}.cvw{grid-column:2;grid-row:1;width:min(100%,clamp(190px,calc((100svh - 130px)*.3),440px))}.rt{grid-column:3;grid-row:1;max-width:none}}
+.test #cardp{display:none}
 canvas{width:100%;display:block;border-radius:12px;border:1px solid var(--line);touch-action:manipulation;background:var(--cvbg)}
 #msg{text-align:center;margin:6px 0;font-size:13px;color:var(--mut);min-height:18px}
 .pan{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
@@ -50,7 +50,7 @@ details.pan[open]>summary{margin-bottom:8px}
 <button id="rs">🔄</button>
 </div>
 <div class="row">
-<div class="cvw"><canvas id="cv" width="224" height="560"></canvas><div id="msg"></div></div>
+<div class="cvw"><canvas id="cv" width="168" height="560"></canvas><div id="msg"></div></div>
 <div class="rt">
 <div class="pan" id="cardp"><h2>Thẻ nâng cấp</h2><div id="cards"></div></div>
 <details class="pan" id="info"><summary id="isum">Thông tin: bấm vào bé hoặc quái</summary><div id="ib">Bấm vào bé nấm hoặc quái để xem thông tin.</div></details>
@@ -59,7 +59,7 @@ details.pan[open]>summary{margin-bottom:8px}
 <div class="side"><details class="pan" id="teamd" open><summary>Đội hình <span id="cnt"></span></summary><button id="clr">🗑 Xóa đội hình</button><div id="chips"></div></details></div>
 </div></div>
 <script>
-let COLS=4;const ROWS=10,S=56,MAXW=25,WT=30,SPLIT=5;
+let COLS=3;const ROWS=10,S=56,MAXW=25,WT=30,SPLIT=5;
 const R={PS:{ic:'🔮',rg:99,dmg:6},DD:{ic:'🛡️',rg:1.1,dmg:1},DS:{ic:'⚔️',rg:3.1,dmg:12},XT:{ic:'🏹',rg:99,dmg:10},HL:{ic:'💚',rg:99,dmg:2},HT:{ic:'⚡',rg:99,dmg:2},DB:{ic:'✨',rg:5.1,dmg:1}};
 const NAMES=[['Đỏ','PS'],['Nâu','DD'],['Hành','DS'],['Đại Dương','PS'],['Vàng','XT'],['Thảo Mộc','HL'],['Gió','PS'],['Bông','DB'],['Thần Rừng','XT'],['Thiên Thần','HL'],['Đen','DB'],['Cầu Vồng','HT'],['Slime','DD'],['Dâu','HL'],['Hiệp Sĩ Bóng Đêm','DS'],['Ốc Sên','DD'],['Bầu Trời','DB'],['Thủy Long','XT'],['Hy Lạp','HT']];
 const RO=[['DD','Đỡ Đòn','Đứng hàng đầu, đỡ sát thương, tạo khiên. Tầm 1 ô.'],['DS','Đấu Sĩ','Chém một nhát xuyên quái trên đường đánh. Tầm 3 ô.'],['PS','Pháp Sư','Bắn cầu xuyên map trong cột, skill sát thương lớn.'],['XT','Xạ Thủ','Bắn xuyên map trong cột, nhiều mục tiêu hơn khi lên cấp.'],['HL','Hồi Máu','Hồi máu cho đồng đội, mỗi 5s tạo ô hồi máu phía trước, Lv7 tạo vùng hồi máu 3x3.'],['HT','Hỗ Trợ','Tăng sát thương cho đồng đội, mỗi 5s tạo ô buff sát thương phía trước.'],['DB','Đặc Biệt','Phóng sao xuyên quái, choáng quái. Tầm 5 ô.']];
@@ -67,15 +67,15 @@ const IMG={"Hành":"data:image/webp;base64,UklGRvAXAABXRUJQVlA4WAoAAAAQAAAAiwAAi
 const cv=document.getElementById('cv'),cx=cv.getContext('2d');
 let sel,units,enemies,fx,wave,lives,running,speed,queue,spT,spInt,tl,over,drag,projs=[],pick=null,gold=0,LV={},tiles=[],cards=[],puppets=[],TEST=false,honey=[],bubs=[];
 const $=id=>document.getElementById(id);
-function reset(){$('teamd').open=true;sel=new Set((TEST?['Đỏ','Nâu','Hành','Thảo Mộc','Vàng']:['Đỏ','Đại Dương','Gió','Nâu','Slime','Ốc Sên','Hành','Hiệp Sĩ Bóng Đêm','Vàng','Thần Rừng','Thảo Mộc','Thiên Thần','Dâu','Bông','Đen']).map(n=>NAMES.findIndex(x=>x[0]==n)));units=[];enemies=[];fx=[];projs=[];pick=null;gold=40;LV={};tiles=[];puppets=[];honey=[];bubs=[];wave=0;lives=10;running=false;speed=1;queue=[];spT=0;spInt=1;tl=0;over=false;drag=null;
- $('sp').textContent='x1';say('Chọn đội hình rồi nhấn Bắt đầu. Bấm vào bé nấm rồi bấm ô để di chuyển.');place();rollCards();renderCards.s=null;ui();chips()}
+function reset(){$('teamd').open=true;sel=new Set((TEST?['Đỏ','Nâu','Hành','Thảo Mộc','Vàng']:[]).map(n=>NAMES.findIndex(x=>x[0]==n)));units=[];enemies=[];fx=[];projs=[];pick=null;gold=40;LV={};tiles=[];puppets=[];honey=[];bubs=[];wave=0;lives=10;running=false;speed=1;queue=[];spT=0;spInt=1;tl=0;over=false;drag=null;
+ $('sp').textContent='x1';say('Chọn bé ở mục Đội hình bên dưới bản đồ, bấm bé rồi bấm ô để xếp vị trí, sau đó nhấn Bắt đầu.');place();rollCards();renderCards.s=null;ui();chips();if(TEST)enemies.push({t:'d',x:Math.floor((COLS-1)/2),y:2.5,cd:0,st:0,hp:1e9,max:1e9,dmg:0,rg:0,sp:0,ci:99})}
 function say(t){$('msg').textContent=t}
 function chips(){const c=$('chips');c.innerHTML='';$('clr').disabled=wave>0;
  RO.forEach(([r,nm,ds])=>{const n=[...sel].filter(i=>NAMES[i][1]==r).length,g=document.createElement('div');g.className='grp';
   g.innerHTML='<div class="gh"><b>'+R[r].ic+' '+nm+'</b> <i>'+n+' đã chọn</i><br>'+ds+'</div>';const w=document.createElement('div');w.className='gc';
   NAMES.forEach(([n2,r2],i)=>{if(r2!=r)return;const b=document.createElement('button');b.className='chip'+(sel.has(i)?' on':'');b.innerHTML=(IMG[n2]?'<img src="'+IMG[n2]+'">':'')+n2;b.disabled=wave>0;
-   b.onclick=()=>{if(sel.has(i)){sel.delete(i);units=units.filter(u=>u.i!==i);if(pick&&pick.k=='u'&&pick.o.i==i)pick=null}else if(sel.size<Math.min(15,COLS*5)){sel.add(i);addUnit(i)}else return;rollCards();chips();ui()};w.appendChild(b)});
-  g.appendChild(w);c.appendChild(g)});$('cnt').textContent='('+sel.size+'/'+Math.min(15,COLS*5)+')'}
+   b.onclick=()=>{if(sel.has(i)){sel.delete(i);units=units.filter(u=>u.i!==i);if(pick&&pick.k=='u'&&pick.o.i==i)pick=null}else if(sel.size<Math.min(9,COLS*5)){sel.add(i);addUnit(i)}else return;rollCards();chips();ui()};w.appendChild(b)});
+  g.appendChild(w);c.appendChild(g)});$('cnt').textContent='('+sel.size+'/'+Math.min(9,COLS*5)+')'}
 function addUnit(i){const rowOf={DD:5,DS:5,DB:6,PS:7,XT:8,HL:9,HT:9};const [n,r]=NAMES[i];let c=-1,rw=-1;const order=[];
  for(let y=rowOf[r];y<ROWS;y++)order.push(y);for(let y=rowOf[r]-1;y>=SPLIT;y--)order.push(y);
  for(const y of order){for(let x=0;x<COLS;x++)if(!units.some(u=>u.r==y&&u.c==x)){c=x;rw=y;break}if(c>=0)break}
@@ -83,20 +83,20 @@ function addUnit(i){const rowOf={DD:5,DS:5,DB:6,PS:7,XT:8,HL:9,HT:9};const [n,r]
 function place(){units=[];[...sel].forEach(addUnit)}
 function recalc(u){u.max=Math.round(100*(1+.25*(u.lv-1)));u.pwb=1+.2*(u.lv-1);u.pw=u.pwb*(1+(u.bf||0));u.arm=8*(u.lv-1)}
 function lvUp(){if(!pick||pick.k!='u')return;const u=pick.o,c=10+10*u.lv;if(u.lv>=7||gold<c)return;gold-=c;u.lv++;LV[u.n]=u.lv;const o=u.max;recalc(u);u.hp+=u.max-o;ring(u.c+.5,u.r+.5,.9,'#f5c542');sfx('lvl');ui()}
-function ui(){$('gd').textContent=gold;$('wv').textContent=wave;$('lv').textContent=lives;$('tm').textContent=running?Math.ceil(tl):'--';
- $('go').disabled=running||over||sel.size==0||wave>0;$('ea').disabled=!(running&&!over&&wave<MAXW)}
+function ui(){$('gd').textContent=gold;$('wv').textContent=wave;$('lv').textContent=lives;$('tm').textContent=running?(TEST?'∞':Math.ceil(tl)):'--';
+ $('go').disabled=running||over||sel.size==0||wave>0;$('ea').disabled=!(running&&!over&&wave<MAXW&&!TEST)}
 function startWave(){wave++;$('teamd').open=false;if(wave>1)gold+=12;sfx(wave%5==0?'boss':'wave');const n=8+Math.floor(wave*1.4);const q=[];
  for(let k=0;k<n;k++){const p=wave<3?['m']:wave<5?['m','s']:wave<7?['m','s','p']:wave<10?['m','s','p','t']:['m','m','s','s','p','p','t','t','r'];q.push(p[Math.floor(Math.random()*p.length)])}
  {let rc=0;for(let i=0;i<q.length;i++)if(q[i]=='r'&&++rc>3)q[i]='m'}
- if(wave%5==0){q.push('b');if(wave>=15)q.push('b')}queue=queue.concat(q);spInt=Math.max(.25,WT*.65/queue.length);spT=0;tl=WT;
+ if(wave%5==0){q.push('b');if(wave>=15)q.push('b')}queue=TEST?[]:queue.concat(q);spInt=Math.max(.25,WT*.65/queue.length);spT=0;tl=WT;
  units.forEach(u=>{if(u.dead){u.dead=false;u.hp=u.max*.5}});
  running=true;say(wave%5==0?'Wave '+wave+' có BOSS!':'Wave '+wave+' bắt đầu');ui();chips()}
-function spawn(t){const hp0=45*(1+0.3*wave),d0=4+wave*0.5,e={t,x:t=='b'?Math.min(COLS-1,1+Math.floor(Math.random()*2)):Math.floor(Math.random()*COLS),y:-0.3,cd:Math.random(),st:0,hp:hp0,dmg:d0,rg:0.8,sp:0.5};
+function spawn(t){const hp0=45*(1+0.3*wave),d0=4+wave*0.5,e={t,x:t=='b'?Math.floor((COLS-1)/2):Math.floor(Math.random()*COLS),y:-0.3,cd:Math.random(),st:0,hp:hp0,dmg:d0,rg:0.8,sp:0.265};
  if(t=='s'){e.rg=4;e.ci=1.5;e.hp*=0.7;e.dmg*=0.8}
  if(t=='p'){e.rg=3;e.ci=3;e.dmg*=1.2;e.hp*=.8}
  if(t=='r'){e.rg=4;e.ci=.5;e.dmg*=.5;e.hp*=.7}
- if(t=='t'){e.hp*=2.6;e.dmg*=0.6;e.sp=0.35}
- if(t=='b'){e.hp*=14;e.dmg*=2.2;e.sp=0.28;e.rg=1.2}
+ if(t=='t'){e.hp*=2.6;e.dmg*=0.6;e.sp=0.185}
+ if(t=='b'){e.hp*=14;e.dmg*=2.2;e.sp=0.15;e.rg=1.2}
  e.max=e.hp;enemies.push(e)}
 const dist=(u,e)=>Math.hypot(u.c-e.x,u.r+.5-e.y);
 function hit(u,d){if(units.some(b=>!b.dead&&b.blk>0&&b.c==u.c&&b.r<=u.r))return;if(u.n=='Hành'&&u.lv>=3&&Math.random()<.4){if(d>=1)ring(u.c+.5,u.r+.5,.5,'#aaa');return}sfx('hit');d*=100/(100+u.arm);if(u.sh>0){const a=Math.min(u.sh,d);u.sh-=a;d-=a}u.hp-=d;if(u.hp<=0){u.hp=0;u.dead=true}}
@@ -138,7 +138,7 @@ const freeCell=(c,r,me)=>{if(!units.some(a=>a!==me&&a.c==c&&a.r==r))return{c,r};
 const orbL=(u,c)=>{const t=enemies.filter(e=>e.x==u.c&&e.y<u.r+.5).sort((a,b)=>dist(u,a)-dist(u,b))[0];if(!t)return false;projs.push({x:u.c+.5,y:u.r+.5,t,dmg:R[u.role].dmg*u.pw+5,r:11,col:'#ffd24a'});return true};
 const shield3=(u,c)=>{[u,...c.al.filter(a=>a!==u).sort((a,b)=>Math.hypot(a.c-u.c,a.r-u.r)-Math.hypot(b.c-u.c,b.r-u.r)).slice(0,2)].forEach(a=>{a.sh=Math.max(a.sh,10*u.pw);ring(a.c+.5,a.r+.5,.6,'#6aa6d9')});return true};
 const block=(u,c)=>{if(!enemies.length)return false;u.blk=3;ring(u.c+.5,u.r+.5,1,'#4aa3df');return true};
-const slam=(u,c)=>{if(!enemies.length||u.away)return false;const cnt=x=>enemies.filter(e=>Math.abs(e.x-x)<=1&&Math.abs(e.y-2.5)<=1.5).length,tx=Math.min(COLS-1,cnt(2)>=cnt(1)?2:1),ty=2;
+const slam=(u,c)=>{if(!enemies.length||u.away)return false;const cnt=x=>enemies.filter(e=>Math.abs(e.x-x)<=1&&Math.abs(e.y-2.5)<=1.5).length,tx=Math.floor((COLS-1)/2),ty=2;
  u.home={c:u.c,r:u.r};u.c=tx;u.r=ty;u.spd=28;u.away=true;u.ret=1.2;
  enemies.filter(e=>Math.abs(e.x-tx)<=1&&Math.abs(e.y-(ty+.5))<=1.5).forEach(e=>{e.hp-=20*u.pw;e.st=Math.max(e.st,1)});
  fx.push({k:'g',x:tx+.5,y:ty+.5,t:.6,T:.6,ic:'💥'});ring(tx+.5,ty+.5,1.5,'#e8a04f');sfx('punch');return true};
@@ -150,7 +150,7 @@ function dropHoney(p){const hx=p.t.x,hy=Math.max(0,Math.min(ROWS-1,Math.floor(p.
  else{honey.push({c:hx,r:hy,t:5});ring(hx+.5,hy+.5,.6,'#f5c542')}}
 const flowers=(n,v,ic)=>(u,c)=>{if(!c.al.some(a=>a.hp<a.max))return false;const l=c.al.slice().sort(()=>Math.random()-.5).slice(0,n);l.forEach(a=>{a.hp=Math.min(a.max,a.hp+v*u.pw);fx.push({k:'m',ic,x1:u.c+.5,y1:u.r+.5,x2:a.c+.5,y2:a.r+.5,t:.35,T:.35});ring(a.c+.5,a.r+.5,.5,'#f06292')});return true};
 const golden=(u,c)=>{const l=c.al.filter(a=>a.hp<a.max).sort((a,b)=>a.hp/a.max-b.hp/b.max).slice(0,2);if(!l.length)return false;l.forEach(a=>{a.hp=Math.min(a.max,a.hp+15*u.pw);fx.push({k:'m',ic:'🌼',x1:u.c+.5,y1:u.r+.5,x2:a.c+.5,y2:a.r+.5,t:.35,T:.35});ring(a.c+.5,a.r+.5,.5,'#f5c542')});return true};
-const jet=(u,c)=>{if(!enemies.some(e=>e.x==u.c&&u.r+.5-e.y>0&&u.r+.5-e.y<=5.5))return false;u.beam=5;return true};
+const jet=(u,c)=>{if(!enemies.some(e=>e.x==u.c&&u.r+.5-e.y>0&&u.r+.5-e.y<=5.5))return false;u.beam=2;return true};
 const bubble=(u,c)=>{const t=enemies.filter(e=>!bubs.some(b=>b.e===e)).sort((a,b)=>b.dmg/(b.ci||1)-a.dmg/(a.ci||1))[0];if(!t)return false;bubs.push({e:t,t:3,dmg:30*u.pw});ring(t.x+.5,t.y,.6,'#6ec6ff');return true};
 const tide=(u,c)=>{if(!enemies.some(e=>Math.abs(e.x-u.c)<=1&&e.y<u.r+.5))return false;projs.push({tide:1,x0:Math.max(0,u.c-1),x1:Math.min(COLS-1,u.c+1),y:u.r+.5});return true};
 const UNIQ={'Đỏ':[['Cầu Ánh Sáng',5,orbL,'Bắn quả cầu ánh sáng vào quái gần nhất trong cột, sát thương bằng sát thương hiện có +5'],['Puppet',20,puppet,'Triệu hồi Puppet phía trước (nếu ô trước có đồng minh thì nhảy lên trước đồng minh đó), chặn tối đa 50 sát thương, tồn tại 20s'],['Cây Nấm Khổng Lồ',30,shroom,'Triệu hồi cây nấm ở ô ngẫu nhiên trên làn quái, hất tung quái trong 3x3 và gây #20# sát thương']],
@@ -158,10 +158,10 @@ const UNIQ={'Đỏ':[['Cầu Ánh Sáng',5,orbL,'Bắn quả cầu ánh sáng v�
  'Hành':[['Cay Mắt',0,0,'Vĩnh viễn có 40% cơ hội miễn nhiễm sát thương khi bị tấn công'],['Đập Cây Hành',15,onion,'Đập cây hành 3 ô phía trước: #20# sát thương và choáng 0,5s'],['Sóng Hủy Diệt',45,tsunami,'Bắn làn sóng chạy trong cột của mình, di chuyển chậm dần tới cuối bản đồ, mỗi quái nó đi qua nhận #50# sát thương']],
  'Vàng':[['Ba Mũi Tên',0,0,'Vĩnh viễn bắn được 3 mục tiêu mỗi lần bắn'],['Quả Thông Mật Ong',14,pine(0),'Bắn quả thông vào mục tiêu bất kỳ gây #30# sát thương, để lại ô mật ong 5s làm chậm 50% quái đi qua'],['Thông Diện Rộng',50,pine(1),'Quả thông diện rộng: #30# sát thương quái trong 3x3 và để lại 9 ô mật ong trong vùng 3x3, tồn tại 8s']],
  'Thảo Mộc':[['Bông Hồng',7,flowers(4,10,'🌹'),'Thả 4 đóa bông hồng lên 4 đồng minh bất kỳ, mỗi bông hồi #10# máu'],['Bông Vàng',15,golden,'Thả 2 đóa bông vàng lên 2 đồng minh thấp máu nhất, mỗi bông hồi #15# máu'],['Vùng Hồi Máu',40,(u,c)=>{tiles=tiles.filter(t=>t.own!==u||t.k!='z');tiles.push({c:u.c,r:u.r,t:10,own:u,k:'z',rate:4});return true},'Tạo vùng 3x3 quanh bản thân trong 10s, hồi #4# máu mỗi giây cho đồng đội trong vùng']],
- 'Đại Dương':[['Dòng Nước Áp Suất',5,jet,'Bắn dòng nước áp suất 5 ô phía trước trong cột, gây #7# sát thương mỗi giây trong 5s'],['Bong Bóng Nổ',15,bubble,'Triệu hồi bong bóng lên quái gây nhiều sát thương nhất, sau 3s phát nổ gây #30# sát thương'],['Thủy Triều',60,tide,'Tạo dòng thủy triều rộng 3 hàng đi xuyên map, cuốn mọi quái trên đường đi và đẩy lùi chúng tới điểm xa nhất của dòng nước']]};
+ 'Đại Dương':[['Dòng Nước Áp Suất',5,jet,'Bắn dòng nước áp suất 5 ô phía trước trong cột, gây #7# sát thương mỗi giây trong 2s'],['Bong Bóng Nổ',15,bubble,'Triệu hồi bong bóng lên quái gây nhiều sát thương nhất, sau 3s phát nổ gây #30# sát thương'],['Thủy Triều',60,tide,'Tạo dòng thủy triều rộng 3 hàng đi xuyên map, cuốn mọi quái trên đường đi và đẩy lùi chúng tới điểm xa nhất của dòng nước']]};
 const INN={};
 function upd(dt){
- tl-=dt;if(tl<=0){if(wave<MAXW){startWave()}else tl=0}
+ if(!TEST){tl-=dt;if(tl<=0){if(wave<MAXW){startWave()}else tl=0}}
  if(queue.length){spT-=dt;if(spT<=0){spawn(queue.shift());spT=spInt}}
  const alive=units.filter(u=>!u.dead);
  for(const u of alive){if(u.ps>0){u.ps-=dt;hit(u,u.pd*dt)}}
@@ -174,7 +174,7 @@ function upd(dt){
   for(const u of alive.concat(puppets)){if(u.dead||(e.t=='s'&&u.c!=e.x))continue;const d=dist(u,e);if(d<bd){bd=d;tg=u}}
   if(tg&&bd<=e.rg){if(e.cd<=0){hit(tg,e.dmg);e.cd=e.ci||1;if(e.t=='p'){tg.ps=1;tg.pd=e.dmg*2}if(e.rg>2)line(e.x+.5,e.y,tg.c+.5,tg.r+.5,e.t=='p'?'#7bbf3a':'#d9534f')}}
   else e.y+=e.sp*dt*(honey.some(h=>h.c==e.x&&h.r==Math.floor(e.y))?.5:1)}
- enemies=enemies.filter(e=>{if(e.hp<=0){gold+=e.t=='b'?30:e.t=='t'?6:e.t=='m'?3:4;ring(e.x+.5,e.y,.45,'#f5c542');sfx('die');return false}if(e.y>ROWS-0.3){lives-=e.t=='b'?3:1;return false}return true});
+ enemies=enemies.filter(e=>{if(e.t=='d'){e.hp=e.max;return true}if(e.hp<=0){gold+=e.t=='b'?30:e.t=='t'?6:e.t=='m'?3:4;ring(e.x+.5,e.y,.45,'#f5c542');sfx('die');return false}if(e.y>ROWS-0.3){lives-=e.t=='b'?3:1;return false}return true});
  units.forEach(u=>{u.bf=0;if(u.bt>0){u.bt-=dt;u.bf=u.bv}if(u.blk>0)u.blk-=dt;if(u.beam>0){if(u.dead)u.beam=0;else{u.beam-=dt;enemies.forEach(e=>{if(e.x==u.c&&u.r+.5-e.y>0&&u.r+.5-e.y<=5.5)e.hp-=7*u.pw*dt})}}if(u.away){u.ret-=dt;if(u.ret<=0){const h=freeCell(u.home.c,u.home.r,u);u.c=h.c;u.r=h.r;u.px=u.c;u.py=u.r;u.spd=0;u.away=false;ring(u.c+.5,u.r+.5,.8,'#6aa6d9')}}});
  tiles.forEach(t=>{t.t-=dt;units.forEach(u=>{if(u.dead)return;const on=t.k=='z'?Math.abs(u.c-t.c)<=1&&Math.abs(u.r-t.r)<=1:u.c==t.c&&u.r==t.r;if(!on)return;if(t.k=='b')u.bf=Math.max(u.bf,.3);else u.hp=Math.min(u.max,u.hp+(t.rate||(t.k=='z'?20:12))*t.own.pwb*dt)})});
  tiles=tiles.filter(t=>t.t>0);units.forEach(u=>{u.pw=(u.pwb||1)*(1+u.bf)});
@@ -202,7 +202,7 @@ function draw(){
  for(const e of enemies){const x=e.x*S+S/2,y=e.y*S,sz=e.t=='b'?30:e.t=='t'?24:19;
   cx.fillStyle=e.st>0?'#d8c8ee':e.t=='b'?'#f2b6b0':'#f6cfc8';cx.strokeStyle='#d9534f';cx.lineWidth=2;
   cx.beginPath();cx.arc(x,y,sz,0,7);cx.fill();cx.stroke();
-  cx.font=(sz+2)+'px sans-serif';cx.fillStyle='#000';cx.fillText(e.t=='b'?'👹':e.t=='s'?'🦂':e.t=='t'?'🪨':e.t=='p'?'🐍':e.t=='r'?'🔫':'🐛',x,y+1);
+  cx.font=(sz+2)+'px sans-serif';cx.fillStyle='#000';cx.fillText(e.t=='b'?'👹':e.t=='s'?'🦂':e.t=='t'?'🪨':e.t=='p'?'🐍':e.t=='r'?'🔫':e.t=='d'?'🎯':'🐛',x,y+1);
   bar(x-18,y-sz-8,36,e.hp/e.max,'#d9534f')}
  for(const f of fx){cx.globalAlpha=Math.min(1,f.t*4);
   if(f.k=='l'){cx.strokeStyle=f.col;cx.lineWidth=3;cx.beginPath();cx.moveTo(f.a*S,f.b*S);cx.lineTo(f.c*S,f.d*S);cx.stroke()}
@@ -226,11 +226,11 @@ function mush(u,x,y,g){cx.globalAlpha=u.dead?.8:g?.8:1;if(u.dead)cx.filter='brig
  bar(x-18,y-28,36,u.hp/u.max,'#4fa86a');cx.globalAlpha=1}
 const RN={PS:'Pháp Sư',DD:'Đỡ Đòn',DS:'Đấu Sĩ',XT:'Xạ Thủ',HL:'Hồi Máu',HT:'Hỗ Trợ',DB:'Đặc Biệt'};
 const SK={PS:'Nổ diện rộng 45 sát thương ở nơi đông quái',DD:'Khiên 40 cho mình và bé kế bên',DS:'Chém vòng quanh 30 sát thương',XT:'Bắn xuyên cả cột, 40 sát thương',HT:'Hồi 40 máu cho bé thấp máu nhất',DB:'Choáng quái xung quanh 1.5s'};
-const EN={m:'Quái cận chiến',s:'Quái bắn xa',t:'Quái trâu',b:'BOSS',p:'Quái độc',r:'Quái bắn nhanh'};
+const EN={m:'Quái cận chiến',s:'Quái bắn xa',t:'Quái trâu',b:'BOSS',p:'Quái độc',r:'Quái bắn nhanh',d:'Bù nhìn (bất tử)'};
 function updInfo(){const b=$('ib');if(pick&&((pick.k=='u'&&!units.includes(pick.o))||(pick.k=='e'&&!enemies.includes(pick.o))))pick=null;
  let h='Bấm vào bé nấm hoặc quái để xem thông tin.';
  if(pick&&pick.k=='u'){const u=pick.o,r=R[u.role];h=(IMG[u.n]?'<img src="'+IMG[u.n]+'" width="44" style="float:right">':'')+'<b>Bé Nấm '+u.n+'</b> · <b>Lv'+u.lv+(u.lv>=7?' (MAX)':'')+'</b>'+(u.dead?' (đã gục)':'')+'<br>Vai trò: '+r.ic+' '+RN[u.role]+'<br>Máu: '+Math.ceil(u.hp)+'/'+u.max+(u.sh>0?' (+'+Math.ceil(u.sh)+' khiên)':'')+'<br>Sát thương: '+Math.round(r.dmg*u.pw)+' · Giáp: '+u.arm+' (giảm '+Math.round(100-10000/(100+u.arm))+'%) · Tầm: '+(r.rg>50?'xuyên map':Math.floor(r.rg)+' ô')+'<br>Đòn thường: '+({XT:'bắn cầu chậm, chỉ trong cột của mình',PS:'bắn cầu chậm, chỉ trong cột của mình',HL:'bắn cầu chậm, chỉ trong cột của mình; mỗi 5s tạo ô hồi máu phía trước',HT:'bắn cầu chậm, chỉ trong cột của mình; mỗi 5s tạo ô buff +30% sát thương phía trước',DD:'tung nấm đấm',DS:'chém một nhát trên phạm vi đánh',DB:'phóng ngôi sao đến điểm xa nhất, xuyên qua quái'})[u.role]+'<br>'+(INN[u.n]?'⭐ Nội tại (Lv1): '+INN[u.n]+'<br>':'')+skl(u).map((k,i)=>(u.lv>=unl(u,i)?'✅':'🔒')+' Skill '+(i+1)+' (Lv'+unl(u,i)+'): '+k[0]+(k[2]?' · hồi '+k[1]+'s':'')+(k[3]?' · '+k[3].replace(/#(\d+)#/g,(m,n)=>Math.round(n*u.pw)):'')).join('<br>')}
- else if(pick&&pick.k=='e'){const e=pick.o;h='<b>'+EN[e.t]+'</b>'+(e.st>0?' (đang choáng)':'')+'<br>Máu: '+Math.ceil(e.hp)+'/'+Math.ceil(e.max)+'<br>Sát thương: '+e.dmg.toFixed(1)+' · Tầm đánh: '+e.rg+' ô<br>Tốc độ đánh: 1 đòn/'+(e.ci||1)+'s'+(e.t=='p'?' (gây độc 1s, sát thương liên tục)':e.t=='s'?' (chỉ bắn trong cột của mình)':'')+'<br>Tốc độ di chuyển: '+e.sp+' ô/s'}
+ else if(pick&&pick.k=='e'){const e=pick.o;h=e.t=='d'?'<b>Bù nhìn</b> (bất tử, đứng yên)<br>Bấm một ô trong làn quái để dời nó tới đó.':'<b>'+EN[e.t]+'</b>'+(e.st>0?' (đang choáng)':'')+'<br>Máu: '+Math.ceil(e.hp)+'/'+Math.ceil(e.max)+'<br>Sát thương: '+e.dmg.toFixed(1)+' · Tầm đánh: '+e.rg+' ô<br>Tốc độ đánh: 1 đòn/'+(e.ci||1)+'s'+(e.t=='p'?' (gây độc 1s, sát thương liên tục)':e.t=='s'?' (chỉ bắn trong cột của mình)':'')+'<br>Tốc độ di chuyển: '+e.sp+' ô/s'}
  if(updInfo.l!==h){updInfo.l=h;b.innerHTML=h}
  let sm='Thông tin: bấm vào bé hoặc quái';if(pick&&pick.k=='u')sm='ℹ️ '+pick.o.n+' · Lv'+pick.o.lv+' · '+Math.ceil(pick.o.hp)+'/'+pick.o.max+' máu';else if(pick&&pick.k=='e')sm='ℹ️ '+EN[pick.o.t]+' · '+Math.ceil(pick.o.hp)+' máu';if(updInfo.s!==sm){updInfo.s=sm;$('isum').textContent=sm}
  let ub='';if(TEST&&pick&&pick.k=='u'){ub='<b>Chế độ test, đặt cấp:</b><br>'+[1,2,3,4,5,6,7].map(l=>'<button data-lv="'+l+'"'+(pick.o.lv==l?' class="p"':'')+'>Lv'+l+'</button>').join(' ')}if(0){const c=0;ub='<button class="p" id="up"'+(gold<c?' disabled':'')+'>⬆ Nâng cấp lên Lv'+(pick.o.lv+1)+' · 💰'+c+'</button>'}
@@ -241,14 +241,15 @@ function rollCards(){cards=units.filter(u=>u.lv<7).sort(()=>Math.random()-.5).sl
 function pickCard(k){const u=cards[k];if(!u||u.lv>=7)return;const c=10+10*u.lv;if(gold<c)return;gold-=c;u.lv++;LV[u.n]=u.lv;const o=u.max;recalc(u);u.hp+=u.max-o;ring(u.c+.5,u.r+.5,.9,'#f5c542');sfx('lvl');rollCards();ui()}
 function renderCards(){const sig=cards.map(u=>u.i+':'+u.lv+':'+(gold>=10+10*u.lv?1:0)).join();if(renderCards.s===sig)return;renderCards.s=sig;
  $('cards').innerHTML=cards.length?cards.map((u,k)=>{const c=10+10*u.lv,n=u.lv+1,ix=[0,1,2].findIndex(q=>unl(u,q)==n),sk=ix>=0?'Mở skill '+(ix+1)+': '+skl(u)[ix][0]:'+25% máu · +20% sát thương · +8 giáp';
-  return '<div class="card'+(gold<c?' no':'')+'" data-k="'+k+'">'+(IMG[u.n]?'<img src="'+IMG[u.n]+'">':'<div style="font-size:36px">'+R[u.role].ic+'</div>')+'<b>'+u.n+'</b>'+R[u.role].ic+' '+RN[u.role]+'<br><span class="lv">Lv'+u.lv+' → Lv'+n+'</span><br><span class="sk">'+sk+'</span><br>💰'+c+'</div>'}).join(''):'<div style="color:var(--mut);font-size:13px">Không còn bé nào để nâng cấp.</div>'}
+  return '<div class="card'+(gold<c?' no':'')+'" data-k="'+k+'">'+(IMG[u.n]?'<img src="'+IMG[u.n]+'">':'<div style="font-size:36px">'+R[u.role].ic+'</div>')+'<b>'+u.n+'</b>'+R[u.role].ic+' '+RN[u.role]+'<br><span class="lv">Lv'+u.lv+' → Lv'+n+'</span><br><span class="sk">'+sk+'</span><br>💰'+c+'</div>'}).join(''):'<div style="color:var(--mut);font-size:13px">'+(units.length?'Không còn bé nào để nâng cấp.':'Chưa có bé nào trong đội hình.')+'</div>'}
 $('cards').onclick=e=>{const c=e.target.closest('.card');if(c)pickCard(+c.dataset.k)};
 function setLv(u,l){u.lv=l;LV[u.n]=l;recalc(u);u.hp=u.max;ring(u.c+.5,u.r+.5,.9,'#f5c542');sfx('lvl');rollCards()}
-function setMode(t){TEST=t;COLS=t?1:4;document.body.classList.toggle('test',t);cv.width=COLS*S;cv.height=ROWS*S;$('tg').textContent=t?'↩':'🧪';reset();
- say(t?'Chế độ test: bản đồ 1x10, không cần vàng. Bấm vào một bé rồi chọn Lv1 đến Lv7 ở bảng thông tin.':'Đã quay lại chế độ thường.')}
+function setMode(t){TEST=t;COLS=3;document.body.classList.toggle('test',t);cv.width=COLS*S;cv.height=ROWS*S;$('tg').textContent=t?'↩':'🧪';reset();
+ say(t?'Chế độ test: bản đồ 3x10, không có quái, chỉ có bù nhìn bất tử ở giữa làn quái. Nhấn Bắt đầu để các bé đánh. Bấm bé để chọn Lv1 đến Lv7, bấm bù nhìn rồi bấm ô để dời nó.':'Đã quay lại chế độ thường.')}
 function cell(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*COLS,(e.clientY-r.top)/r.height*ROWS]}
 cv.onpointerdown=e=>{const[x,y]=cell(e),gx=Math.floor(x),gy=Math.floor(y);
  const en=enemies.find(q=>Math.hypot(q.x+.5-x,q.y-y)<.6),un=units.find(u=>u.c==gx&&u.r==gy),cur=pick&&pick.k=='u'?pick.o:null;
+ if(pick&&pick.k=='e'&&pick.o.t=='d'&&!en&&gy<SPLIT){pick.o.x=gx;pick.o.y=gy+.5;pick=null;return}
  if(cur&&!en){
   if(un===cur){pick=null;return}
   if(cur.away||(un&&un.away)){say('Bé đang nhảy tới làn quái, chưa thể di chuyển');return}
@@ -256,6 +257,7 @@ cv.onpointerdown=e=>{const[x,y]=cell(e),gx=Math.floor(x),gy=Math.floor(y);
   if(un){const a=cur.c,b=cur.r;cur.c=un.c;cur.r=un.r;un.c=a;un.r=b;say(cur.n+' đổi chỗ với '+un.n)}else{cur.c=gx;cur.r=gy}
   pick=null;return}
  pick=en?{k:'e',o:en}:un?{k:'u',o:un}:null;
+ if(pick&&pick.k=='e'&&pick.o.t=='d')say('Đã chọn bù nhìn: bấm một ô trong làn quái để dời nó.');
  if(pick&&pick.k=='u')say('Đã chọn '+pick.o.n+': bấm ô trống để đi tới đó, bấm bé khác để đổi chỗ, bấm lại để bỏ chọn.')};
 $('go').onclick=startWave;
 $('ea').onclick=()=>{if(running&&wave<MAXW)startWave()};
